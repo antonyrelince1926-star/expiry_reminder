@@ -1,11 +1,12 @@
 import React from 'react';
-import { AlertTriangle, Clock, CheckCircle2, Trash2, Calendar, Package } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Calendar, ScanLine } from 'lucide-react';
 import { Product } from '../types';
 
 interface UseSoonViewProps {
   products: Product[];
   onSelectProduct: (product: Product) => void;
   onUpdateStatus: (id: string, status: Product['status']) => void;
+  onOpenScan: () => void;
   onOpenAdd: () => void;
 }
 
@@ -13,6 +14,7 @@ export const UseSoonView: React.FC<UseSoonViewProps> = ({
   products,
   onSelectProduct,
   onUpdateStatus,
+  onOpenScan,
   onOpenAdd,
 }) => {
   // Section 36: Show products expiring within five days (days <= 5 and not consumed/discarded)
@@ -55,12 +57,21 @@ export const UseSoonView: React.FC<UseSoonViewProps> = ({
           <p className="text-zinc-500 dark:text-zinc-400 text-sm max-w-md mx-auto">
             Your tracked food, cosmetics, and medicine are all safely within their shelf life.
           </p>
-          <button
-            onClick={onOpenAdd}
-            className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-medium text-sm hover:bg-emerald-500 transition-colors cursor-pointer"
-          >
-            <span>+ Add Another Product</span>
-          </button>
+          <div className="flex items-center justify-center space-x-3">
+            <button
+              onClick={onOpenScan}
+              className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-medium text-sm hover:bg-emerald-500 transition-colors cursor-pointer"
+            >
+              <ScanLine className="w-4 h-4" />
+              <span>Scan Product</span>
+            </button>
+            <button
+              onClick={onOpenAdd}
+              className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-medium text-sm hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors cursor-pointer"
+            >
+              <span>+ Add Manually</span>
+            </button>
+          </div>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

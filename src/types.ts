@@ -30,7 +30,14 @@ export interface NotificationItem {
   productId: string;
   productName: string;
   notificationDate: string;
-  notificationType: 'EXPIRING_IN_5_DAYS' | 'EXPIRING_IN_4_DAYS' | 'EXPIRING_IN_3_DAYS' | 'EXPIRING_IN_2_DAYS' | 'EXPIRING_TOMORROW' | 'EXPIRING_TODAY' | 'EXPIRED';
+  notificationType:
+    | 'EXPIRING_IN_5_DAYS'
+    | 'EXPIRING_IN_4_DAYS'
+    | 'EXPIRING_IN_3_DAYS'
+    | 'EXPIRING_IN_2_DAYS'
+    | 'EXPIRING_TOMORROW'
+    | 'EXPIRING_TODAY'
+    | 'EXPIRED';
   message: string;
   isRead: boolean;
   sent: boolean;
@@ -62,19 +69,44 @@ export interface GeminiExtractedData {
   barcode: string;
   category: string;
   packageSize: string;
-  expiryDate: string;
+  expiryDate: string | null;
   expiryType: 'expiry' | 'use_by' | 'best_before' | 'unknown';
   datePrecision: 'DAY' | 'MONTH' | 'YEAR';
   batchNumber: string;
   manufacturingDate?: string | null;
+  rawExpiryText?: string;
+  rawMfgText?: string;
+  rawBatchText?: string;
   isAmbiguousDate: boolean;
   ambiguousOptions: string[];
   confidence: {
     productName: number;
     expiryDate: number;
+    manufacturingDate?: number;
     batchNumber: number;
   };
   notes: string;
+}
+
+export interface BarcodeLookupResult {
+  success: boolean;
+  found: boolean;
+  codeType: 'barcode' | 'qr_code';
+  source?: string;
+  message?: string;
+  warning?: string;
+  data: {
+    barcode: string;
+    rawCode?: string;
+    productName?: string;
+    brand?: string;
+    category?: string;
+    packageSize?: string;
+    expiryDate?: string | null;
+    manufacturingDate?: string | null;
+    batchNumber?: string;
+    notes?: string;
+  };
 }
 
 export const CATEGORIES = [

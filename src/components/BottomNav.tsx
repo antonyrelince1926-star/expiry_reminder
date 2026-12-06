@@ -1,17 +1,17 @@
 import React from 'react';
-import { LayoutDashboard, Package, Plus, AlertTriangle, Settings } from 'lucide-react';
+import { LayoutDashboard, Package, ScanLine, AlertTriangle, Settings } from 'lucide-react';
 
 interface BottomNavProps {
   currentView: 'dashboard' | 'products' | 'usesoon' | 'settings';
   setCurrentView: (view: 'dashboard' | 'products' | 'usesoon' | 'settings') => void;
-  onOpenAdd: () => void;
+  onOpenScan: () => void;
   expiringCount: number;
 }
 
 export const BottomNav: React.FC<BottomNavProps> = ({
   currentView,
   setCurrentView,
-  onOpenAdd,
+  onOpenScan,
   expiringCount,
 }) => {
   return (
@@ -40,15 +40,15 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         <span>Products</span>
       </button>
 
-      {/* Hero Central Add Button */}
+      {/* Hero Central Scan/Add Button (opens ScanModal with Barcode/QR/OCR/Manual tabs) */}
       <button
-        onClick={onOpenAdd}
+        onClick={onOpenScan}
         className="flex flex-col items-center justify-center -mt-5 cursor-pointer"
       >
         <div className="w-13 h-13 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-lg shadow-emerald-600/40 ring-4 ring-white dark:ring-zinc-900 active:scale-95 transition-transform">
-          <Plus className="w-6 h-6" />
+          <ScanLine className="w-6 h-6" />
         </div>
-        <span className="text-[10px] font-semibold text-zinc-800 dark:text-zinc-200 mt-1">Add</span>
+        <span className="text-[10px] font-semibold text-zinc-800 dark:text-zinc-200 mt-1">Scan / Add</span>
       </button>
 
       <button

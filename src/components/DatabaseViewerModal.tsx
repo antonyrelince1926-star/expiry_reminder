@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Database, Table, RefreshCw, Server, HardDrive } from 'lucide-react';
+import { X, Database, Table, RefreshCw, Server } from 'lucide-react';
 
 interface DatabaseViewerModalProps {
   isOpen: boolean;
@@ -10,15 +10,20 @@ export const DatabaseViewerModal: React.FC<DatabaseViewerModalProps> = ({
   isOpen,
   onClose,
 }) => {
-  if (!isOpen) return null;
-
   const [activeTable, setActiveTable] = useState<'products' | 'notifications' | 'audit_logs' | 'users'>('products');
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
+  const [dbEngine, setDbEngine] = useState<string>('Checking database connection...');
 
   const fetchTableData = async (table: string) => {
     setLoading(true);
     try {
+      const statusRes = await fetch('/api/db/status');
+      if (statusRes.ok) {
+        const statusJson = await statusRes.json();
+        setDbEngine(statusJson.engine || 'MySQL 8.0');
+      }
+
       if (table === 'products') {
         const res = await fetch('/api/products');
         const json = await res.json();
@@ -32,15 +37,9 @@ export const DatabaseViewerModal: React.FC<DatabaseViewerModalProps> = ({
         const json = await res.json();
         setData(json.logs || []);
       } else if (table === 'users') {
-        setData([
-          {
-            id: 'usr-1',
-            name: 'Demo User',
-            email: 'demo@expirybox.local',
-            password_hash: '$2a$12$e80yqVwI3c3BfgL...',
-            created_at: new Date().toISOString(),
-          },
-        ]);
+        const res = await fetch('/api/users');
+        const json = await res.json();
+        setData(json.users || []);
       }
     } catch (e) {
       console.error(e);
@@ -51,8 +50,12 @@ export const DatabaseViewerModal: React.FC<DatabaseViewerModalProps> = ({
   };
 
   useEffect(() => {
-    fetchTableData(activeTable);
-  }, [activeTable]);
+    if (isOpen) {
+      fetchTableData(activeTable);
+    }
+  }, [isOpen, activeTable]);
+
+  if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
@@ -67,7 +70,7 @@ export const DatabaseViewerModal: React.FC<DatabaseViewerModalProps> = ({
               <h2 className="font-extrabold text-zinc-900 dark:text-zinc-100 text-lg flex items-center space-x-2">
                 <span>Relational Database Viewer</span>
                 <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">
-                  MySQL 8.0 / JDBC Schema
+                  MySQL 8.0 Schema
                 </span>
               </h2>
               <p className="text-xs text-zinc-500 dark:text-zinc-400">
@@ -120,7 +123,7 @@ export const DatabaseViewerModal: React.FC<DatabaseViewerModalProps> = ({
         <div className="flex-1 overflow-auto p-6 bg-zinc-50/50 dark:bg-zinc-950">
           {loading ? (
             <div className="py-24 text-center space-y-2">
-              <div className="w-8 h-8 border-3 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
+              <div className="w-8 h-8 border-3 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto" />
               <p className="text-xs text-zinc-500">Querying database table `{activeTable}`...</p>
             </div>
           ) : data.length === 0 ? (
@@ -169,7 +172,7 @@ export const DatabaseViewerModal: React.FC<DatabaseViewerModalProps> = ({
         <div className="px-6 py-3 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900/80 flex items-center justify-between text-xs text-zinc-500">
           <div className="flex items-center space-x-2">
             <Server className="w-4 h-4 text-emerald-500" />
-            <span>Connection: HikariCP JDBC Pool → MySQL 8.0 Database (`expirybox`)</span>
+            <span>Engine: {dbEngine}</span>
           </div>
           <span>Total Records: {data.length}</span>
         </div>

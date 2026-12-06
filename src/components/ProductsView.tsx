@@ -9,12 +9,14 @@ import {
   AlertTriangle,
   Clock,
   ChevronDown,
+  ScanLine,
 } from 'lucide-react';
 import { Product, CATEGORIES } from '../types';
 
 interface ProductsViewProps {
   products: Product[];
   onSelectProduct: (product: Product) => void;
+  onOpenScan: () => void;
   onOpenAdd: () => void;
   onUpdateStatus: (id: string, status: Product['status']) => void;
 }
@@ -22,6 +24,7 @@ interface ProductsViewProps {
 export const ProductsView: React.FC<ProductsViewProps> = ({
   products,
   onSelectProduct,
+  onOpenScan,
   onOpenAdd,
   onUpdateStatus,
 }) => {
@@ -75,13 +78,22 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
           </p>
         </div>
 
-        <button
-          onClick={onOpenAdd}
-          className="inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm shadow-md shadow-emerald-600/25 transition-all cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          <span>+ Add Product</span>
-        </button>
+        <div className="flex items-center space-x-2">
+          <button
+            onClick={onOpenScan}
+            className="inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm shadow-md shadow-emerald-600/25 transition-all cursor-pointer"
+          >
+            <ScanLine className="w-4 h-4" />
+            <span>Scan Barcode / Label</span>
+          </button>
+          <button
+            onClick={onOpenAdd}
+            className="inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-100 font-semibold text-sm border border-zinc-200 dark:border-zinc-700 transition-all cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Add Manually</span>
+          </button>
+        </div>
       </div>
 
       {/* Interactive Search Bar (Section 70) */}

@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { X, CheckCircle2, Calendar, Tag, Package, Barcode } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { X } from 'lucide-react';
 import { Product, CATEGORIES } from '../types';
 
 interface EditProductModalProps {
@@ -13,29 +13,52 @@ export const EditProductModal: React.FC<EditProductModalProps> = ({
   onClose,
   onUpdateProduct,
 }) => {
-  if (!product) return null;
-
   const [formData, setFormData] = useState({
-    productName: product.productName,
-    brand: product.brand || '',
-    barcode: product.barcode || '',
-    category: product.category || 'Food',
-    packageSize: product.packageSize || '1 unit',
-    quantity: product.quantity,
-    unit: product.unit || 'pcs',
-    expiryDate: product.expiryDate,
-    expiryType: product.expiryType,
-    batchNumber: product.batchNumber || '',
-    notes: product.notes || '',
+    productName: '',
+    brand: '',
+    barcode: '',
+    category: 'Food',
+    packageSize: '1 unit',
+    quantity: 1,
+    unit: 'pcs',
+    expiryDate: '',
+    manufacturingDate: '',
+    expiryType: 'expiry' as Product['expiryType'],
+    batchNumber: '',
+    notes: '',
   });
 
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (product) {
+      setFormData({
+        productName: product.productName,
+        brand: product.brand || '',
+        barcode: product.barcode || '',
+        category: product.category || 'Food',
+        packageSize: product.packageSize || '1 unit',
+        quantity: product.quantity,
+        unit: product.unit || 'pcs',
+        expiryDate: product.expiryDate,
+        manufacturingDate: product.manufacturingDate || '',
+        expiryType: product.expiryType,
+        batchNumber: product.batchNumber || '',
+        notes: product.notes || '',
+      });
+    }
+  }, [product]);
+
+  if (!product) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     try {
-      await onUpdateProduct(product.id, formData);
+      await onUpdateProduct(product.id, {
+        ...formData,
+        manufacturingDate: formData.manufacturingDate || null,
+      });
       onClose();
     } catch (err) {
       console.error(err);
@@ -98,33 +121,60 @@ export const EditProductModal: React.FC<EditProductModalProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 bg-emerald-50/50 dark:bg-emerald-950/20 p-3 rounded-xl border border-emerald-200/50 dark:border-emerald-800/40">
-            <div>
-              <label className="block text-xs font-bold text-emerald-900 dark:text-emerald-200 mb-1">
-                Expiry Date *
-              </label>
-              <input
-                type="date"
-                required
-                value={formData.expiryDate}
-                onChange={(e) => setFormData({ ...formData, expiryDate: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-zinc-900 text-sm font-bold text-emerald-900 dark:text-emerald-100"
-              />
+          <div className="space-y-3 bg-emerald-50/50 dark:bg-emerald-950/20 p-3 rounded-xl border border-emerald-200/50 dark:border-emerald-800/40">
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-bold text-emerald-900 dark:text-emerald-200 mb-1">
+                  Expiry Date *
+                </label>
+                <input
+                  type="date"
+                  required
+                  value={formData.expiryDate}
+                  onChange={(e) => setFormData({ ...formData, expiryDate: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-zinc-900 text-sm font-bold text-emerald-900 dark:text-emerald-100"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-emerald-900 dark:text-emerald-200 mb-1">
+                  Expiry Type
+                </label>
+                <select
+                  value={formData.expiryType}
+                  onChange={(e) => setFormData({ ...formData, expiryType: e.target.value as any })}
+                  className="w-full px-3 py-2 rounded-xl border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-zinc-900 text-sm"
+                >
+                  <option value="expiry">Expiry (EXP)</option>
+                  <option value="use_by">Use By</option>
+                  <option value="best_before">Best Before (BB)</option>
+                  <option value="unknown">Unknown</option>
+                </select>
+              </div>
             </div>
-            <div>
-              <label className="block text-xs font-bold text-emerald-900 dark:text-emerald-200 mb-1">
-                Expiry Type
-              </label>
-              <select
-                value={formData.expiryType}
-                onChange={(e) => setFormData({ ...formData, expiryType: e.target.value as any })}
-                className="w-full px-3 py-2 rounded-xl border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-zinc-900 text-sm"
-              >
-                <option value="expiry">Expiry (EXP)</option>
-                <option value="use_by">Use By</option>
-                <option value="best_before">Best Before (BB)</option>
-                <option value="unknown">Unknown</option>
-              </select>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-emerald-900/90 dark:text-emerald-200/90 mb-1">
+                  Manufacturing Date
+                </label>
+                <input
+                  type="date"
+                  value={formData.manufacturingDate}
+                  onChange={(e) => setFormData({ ...formData, manufacturingDate: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-zinc-900 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-emerald-900/90 dark:text-emerald-200/90 mb-1">
+                  Batch / Lot #
+                </label>
+                <input
+                  type="text"
+                  value={formData.batchNumber}
+                  onChange={(e) => setFormData({ ...formData, batchNumber: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-zinc-900 text-sm font-mono"
+                />
+              </div>
             </div>
           </div>
 
@@ -147,29 +197,18 @@ export const EditProductModal: React.FC<EditProductModalProps> = ({
             </div>
             <div>
               <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                Batch / Lot #
-              </label>
-              <input
-                type="text"
-                value={formData.batchNumber}
-                onChange={(e) => setFormData({ ...formData, batchNumber: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm font-mono"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2">
-            <div>
-              <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                 Package Size
               </label>
               <input
                 type="text"
                 value={formData.packageSize}
                 onChange={(e) => setFormData({ ...formData, packageSize: e.target.value })}
-                className="w-full px-2.5 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs"
+                className="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm"
               />
             </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                 Quantity

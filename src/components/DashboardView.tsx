@@ -12,11 +12,13 @@ import {
   ChevronRight,
   Flame,
   ArrowRight,
+  ScanLine,
 } from 'lucide-react';
 import { Product } from '../types';
 
 interface DashboardViewProps {
   products: Product[];
+  onOpenScan: () => void;
   onOpenAdd: () => void;
   onSelectProduct: (product: Product) => void;
   onUpdateStatus: (id: string, status: Product['status']) => void;
@@ -26,6 +28,7 @@ interface DashboardViewProps {
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
   products,
+  onOpenScan,
   onOpenAdd,
   onSelectProduct,
   onUpdateStatus,
@@ -72,15 +75,22 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <button
-              onClick={onOpenAdd}
-              className="inline-flex items-center justify-center space-x-2.5 px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-white font-bold text-sm shadow-lg shadow-emerald-500/30 transition-all transform hover:-translate-y-0.5 cursor-pointer"
+              onClick={onOpenScan}
+              className="inline-flex items-center justify-center space-x-2.5 px-5 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-white font-bold text-sm shadow-lg shadow-emerald-500/30 transition-all transform hover:-translate-y-0.5 cursor-pointer"
             >
-              <Plus className="w-5 h-5" />
-              <span>+ Add Product</span>
+              <ScanLine className="w-5 h-5" />
+              <span>Scan Barcode / QR</span>
+            </button>
+            <button
+              onClick={onOpenAdd}
+              className="inline-flex items-center justify-center space-x-2 px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-sm backdrop-blur-sm border border-white/15 transition-colors cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Add Manually</span>
             </button>
             <button
               onClick={onViewUseSoon}
-              className="inline-flex items-center justify-center space-x-2 px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-sm backdrop-blur-sm border border-white/10 transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center space-x-2 px-4 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-sm backdrop-blur-sm border border-white/10 transition-colors cursor-pointer"
             >
               <span>Use Soon List</span>
               <ChevronRight className="w-4 h-4" />

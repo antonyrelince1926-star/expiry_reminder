@@ -80,8 +80,8 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
 
         {/* Notifications List */}
         <div className="p-5 overflow-y-auto space-y-3 flex-1">
-          {/* Browser Notification Opt-in Prompt (Section 33) */}
-          {'Notification' in window && Notification.permission !== 'granted' && (
+          {/* Browser Notification Opt-in Prompt */}
+          {typeof window !== 'undefined' && 'Notification' in window && window.Notification.permission === 'default' && (
             <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 flex items-center justify-between">
               <div className="text-xs text-emerald-900 dark:text-emerald-200">
                 <strong>Enable Browser Alerts:</strong>
@@ -95,6 +95,11 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
               >
                 Enable
               </button>
+            </div>
+          )}
+          {typeof window !== 'undefined' && 'Notification' in window && window.Notification.permission === 'denied' && (
+            <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-300">
+              Browser notifications are blocked for this site. Allow notifications in your browser site settings to receive desktop alerts.
             </div>
           )}
 

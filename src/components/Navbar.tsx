@@ -8,11 +8,13 @@ import {
   RotateCcw,
   Database,
   AlertTriangle,
+  ScanLine,
 } from 'lucide-react';
 
 interface NavbarProps {
   currentView: 'dashboard' | 'products' | 'usesoon' | 'settings';
   setCurrentView: (view: 'dashboard' | 'products' | 'usesoon' | 'settings') => void;
+  onOpenScan: () => void;
   onOpenAdd: () => void;
   onOpenDatabase: () => void;
   onOpenNotifications: () => void;
@@ -26,6 +28,7 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({
   currentView,
   setCurrentView,
+  onOpenScan,
   onOpenAdd,
   onOpenDatabase,
   onOpenNotifications,
@@ -124,15 +127,24 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span className="hidden lg:inline">View DB</span>
             </button>
 
-            {/* Primary Action Button: + Add Product */}
+            {/* Scan Product Button */}
+            <button
+              onClick={onOpenScan}
+              className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 shadow-md shadow-emerald-600/25 transition-all transform hover:-translate-y-0.5 cursor-pointer"
+              title="Scan barcode, QR code, or expiry label"
+            >
+              <ScanLine className="w-4 h-4" />
+              <span className="hidden sm:inline">Scan</span>
+            </button>
+
+            {/* Manual Entry Button: + Add Product */}
             <button
               onClick={onOpenAdd}
-              className="inline-flex items-center space-x-2 px-3.5 py-2 rounded-xl text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 shadow-md shadow-emerald-600/25 transition-all transform hover:-translate-y-0.5 cursor-pointer"
+              className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl text-sm font-medium text-zinc-700 dark:text-zinc-200 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 transition-colors cursor-pointer"
               title="Add product manually"
             >
               <Plus className="w-4 h-4" />
-              <span className="hidden sm:inline font-semibold">+ Add Product</span>
-              <span className="sm:hidden font-semibold">Add</span>
+              <span className="hidden sm:inline font-semibold">Manual</span>
             </button>
 
             {/* Notification Bell */}
