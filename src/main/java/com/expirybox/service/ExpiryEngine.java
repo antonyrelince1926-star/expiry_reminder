@@ -8,7 +8,6 @@ import java.util.List;
 /**
  * Deterministic Expiry Engine.
  * Responsible for all date mathematics, 5-day reminder rules, and status determination.
- * Note: Gemini is strictly prohibited from performing reminder calculations.
  */
 public class ExpiryEngine {
 

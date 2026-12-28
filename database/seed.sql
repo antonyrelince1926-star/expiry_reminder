@@ -5,14 +5,13 @@
 
 USE `expirybox`;
 
--- Default Demo User (password is 'Password123!', hashed using BCrypt)
--- Hash generated with standard BCrypt work factor 12:
+-- Single-user demo record. The current app does not provide login or authentication.
 INSERT INTO `users` (`id`, `name`, `email`, `password_hash`, `created_at`, `updated_at`)
 VALUES (
   1,
   'Demo User',
   'demo@expirybox.local',
-  '$2a$12$e80yqVwI3c3BfgLzI7hRweDqYd15aH3XNq1hG1U6.nCpmhXW5i3.C',
+  'disabled',
   NOW(),
   NOW()
 ) ON DUPLICATE KEY UPDATE `name` = VALUES(`name`);
@@ -25,57 +24,57 @@ ON DUPLICATE KEY UPDATE `enabled` = 1;
 -- Seed Products matching Specification Section 74:
 -- 1. Milk (Expires tomorrow)
 INSERT INTO `products` (
-  `id`, `user_id`, `product_name`, `brand`, `barcode`, `category`, `package_size`,
+  `id`, `user_id`, `product_name`, `brand`, `category`, `package_size`,
   `quantity`, `unit`, `batch_number`, `manufacturing_date`, `expiry_date`,
-  `expiry_type`, `date_precision`, `source`, `notes`, `status`, `confidence_score`
+  `expiry_type`, `date_precision`, `notes`, `status`, `confidence_score`
 ) VALUES (
-  1, 1, 'Fresh Whole Milk 1L', 'Horizon Organic', '025293600270', 'Dairy', '1 Liter',
+  1, 1, 'Fresh Whole Milk 1L', 'Horizon Organic', 'Dairy', '1 Liter',
   2, 'bottles', 'M-2026-OCT', DATE_SUB(CURDATE(), INTERVAL 6 DAY), DATE_ADD(CURDATE(), INTERVAL 1 DAY),
-  'use_by', 'DAY', 'barcode', 'Keep refrigerated at 4°C', 'EXPIRING_TOMORROW', 0.980
+  'use_by', 'DAY', 'Keep refrigerated at 4°C', 'EXPIRING_TOMORROW', 0.980
 ) ON DUPLICATE KEY UPDATE `product_name` = VALUES(`product_name`);
 
 -- 2. Bread (Expires in 3 days)
 INSERT INTO `products` (
-  `id`, `user_id`, `product_name`, `brand`, `barcode`, `category`, `package_size`,
+  `id`, `user_id`, `product_name`, `brand`, `category`, `package_size`,
   `quantity`, `unit`, `batch_number`, `manufacturing_date`, `expiry_date`,
-  `expiry_type`, `date_precision`, `source`, `notes`, `status`, `confidence_score`
+  `expiry_type`, `date_precision`, `notes`, `status`, `confidence_score`
 ) VALUES (
-  2, 1, 'Artisan Sourdough Loaf', 'Bakery Fresh', '041220789012', 'Bakery', '500g',
+  2, 1, 'Artisan Sourdough Loaf', 'Bakery Fresh', 'Bakery', '500g',
   1, 'loaf', 'B-1092', DATE_SUB(CURDATE(), INTERVAL 2 DAY), DATE_ADD(CURDATE(), INTERVAL 3 DAY),
-  'best_before', 'DAY', 'camera', 'Store in dry bread box', 'EXPIRING_SOON', 0.950
+  'best_before', 'DAY', 'Store in dry bread box', 'EXPIRING_SOON', 0.950
 ) ON DUPLICATE KEY UPDATE `product_name` = VALUES(`product_name`);
 
 -- 3. Face Cream (Expires in 5 days)
 INSERT INTO `products` (
-  `id`, `user_id`, `product_name`, `brand`, `barcode`, `category`, `package_size`,
+  `id`, `user_id`, `product_name`, `brand`, `category`, `package_size`,
   `quantity`, `unit`, `batch_number`, `manufacturing_date`, `expiry_date`,
-  `expiry_type`, `date_precision`, `source`, `notes`, `status`, `confidence_score`
+  `expiry_type`, `date_precision`, `notes`, `status`, `confidence_score`
 ) VALUES (
-  3, 1, 'Hydrating Day Cream SPF 30', 'CeraVe', '3606000537452', 'Skincare', '50 ml',
+  3, 1, 'Hydrating Day Cream SPF 30', 'CeraVe', 'Skincare', '50 ml',
   1, 'jar', 'LOT-9921', DATE_SUB(CURDATE(), INTERVAL 180 DAY), DATE_ADD(CURDATE(), INTERVAL 5 DAY),
-  'expiry', 'DAY', 'combined', 'High sun protection moisturizer', 'EXPIRING_SOON', 0.920
+  'expiry', 'DAY', 'High sun protection moisturizer', 'EXPIRING_SOON', 0.920
 ) ON DUPLICATE KEY UPDATE `product_name` = VALUES(`product_name`);
 
 -- 4. Dog Food (Expires in 12 days)
 INSERT INTO `products` (
-  `id`, `user_id`, `product_name`, `brand`, `barcode`, `category`, `package_size`,
+  `id`, `user_id`, `product_name`, `brand`, `category`, `package_size`,
   `quantity`, `unit`, `batch_number`, `manufacturing_date`, `expiry_date`,
-  `expiry_type`, `date_precision`, `source`, `notes`, `status`, `confidence_score`
+  `expiry_type`, `date_precision`, `notes`, `status`, `confidence_score`
 ) VALUES (
-  4, 1, 'Grain-Free Salmon Dog Food', 'Blue Buffalo', '859610001234', 'Pet Food', '2.5 kg',
+  4, 1, 'Grain-Free Salmon Dog Food', 'Blue Buffalo', 'Pet Food', '2.5 kg',
   1, 'bag', 'BB-44281', DATE_SUB(CURDATE(), INTERVAL 90 DAY), DATE_ADD(CURDATE(), INTERVAL 12 DAY),
-  'best_before', 'DAY', 'barcode', 'For adult dogs', 'ACTIVE', 0.990
+  'best_before', 'DAY', 'For adult dogs', 'ACTIVE', 0.990
 ) ON DUPLICATE KEY UPDATE `product_name` = VALUES(`product_name`);
 
 -- 5. Canned Food (Expired yesterday)
 INSERT INTO `products` (
-  `id`, `user_id`, `product_name`, `brand`, `barcode`, `category`, `package_size`,
+  `id`, `user_id`, `product_name`, `brand`, `category`, `package_size`,
   `quantity`, `unit`, `batch_number`, `manufacturing_date`, `expiry_date`,
-  `expiry_type`, `date_precision`, `source`, `notes`, `status`, `confidence_score`
+  `expiry_type`, `date_precision`, `notes`, `status`, `confidence_score`
 ) VALUES (
-  5, 1, 'Organic Diced Tomatoes', 'Muir Glen', '043000014022', 'Food', '400g',
+  5, 1, 'Organic Diced Tomatoes', 'Muir Glen', 'Food', '400g',
   1, 'can', 'LOT-7821', DATE_SUB(CURDATE(), INTERVAL 365 DAY), DATE_SUB(CURDATE(), INTERVAL 1 DAY),
-  'best_before', 'DAY', 'manual', 'Expired yesterday - inspect before discarding', 'EXPIRED', 1.000
+  'best_before', 'DAY', 'Expired yesterday - inspect before discarding', 'EXPIRED', 1.000
 ) ON DUPLICATE KEY UPDATE `product_name` = VALUES(`product_name`);
 
 -- Seed Initial Notifications for Demo User
