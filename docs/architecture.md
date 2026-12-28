@@ -1,74 +1,22 @@
-# ExpiryBox Architecture Overview
+# ExpiryBox Architecture
 
-## 1. System Vision
-ExpiryBox is built upon the core philosophy:
-```
-SCAN → IDENTIFY → DETECT EXPIRY → REVIEW → SAVE → REMIND
-```
-*"I scan the product once, and ExpiryBox remembers when it expires for me."*
+ExpiryBox is a server-rendered Java web application. Its runtime stack is limited to HTML5, CSS3, vanilla JavaScript, Java 17+, Jakarta Servlets 6.0, JSP, JDBC, Apache Tomcat 10.1+, and MySQL 8.0+.
 
-## 2. Layered Architecture
-
-```
-┌────────────────────────────────────────────────────────┐
-│                   CLIENT LAYER                         │
-│  - Vanilla HTML5 / CSS3 / JavaScript (No heavy SPA)   │
-│  - Browser Camera & MediaDevices Stream API            │
-│  - BarcodeDetector API with software fallback          │
-│  - Fetch API for zero-reload asynchronous reviews      │
-│  - Theme Engine (Light / Dark mode via CSS variables)  │
-└─────────────────────────┬──────────────────────────────┘
-                          │ HTTP / JSON / Form POST
-┌─────────────────────────▼──────────────────────────────┐
-│                  FILTER & AUTH LAYER                   │
-│  - SecurityHeadersFilter (CSP, XSS, Frame, HSTS)       │
-│  - AuthenticationFilter (Protected session guard)      │
-│  - CsrfFilter (Anti-CSRF cryptographically signed)     │
-└─────────────────────────┬──────────────────────────────┘
-                          │
-┌─────────────────────────▼──────────────────────────────┐
-│                 CONTROLLER (SERVLET)                   │
-│  - LoginServlet / RegisterServlet / LogoutServlet      │
-│  - DashboardServlet / ProductListServlet               │
-│  - ScanServlet / BarcodeServlet / ExpiryAnalysisServlet│
-│  - ProductCreateServlet / ProductDetailsServlet        │
-│  - NotificationServlet / NotificationSettingsServlet   │
-└─────────────────────────┬──────────────────────────────┘
-                          │
-┌─────────────────────────▼──────────────────────────────┐
-│                    SERVICE LAYER                       │
-│  - AuthenticationService (BCrypt verification)         │
-│  - ExpiryEngine (Deterministic 5-day reminder rules)   │
-│  - GeminiService (Vision model OCR & date parsing)     │
-│  - BarcodeService (Lookup & normalization)             │
-│  - DuplicateDetectionService (Batch & expiry matching) │
-│  - NotificationService (Deduplicated alerts)           │
-└─────────────────────────┬──────────────────────────────┘
-                          │
-┌─────────────────────────▼──────────────────────────────┐
-│                 DATA ACCESS LAYER (DAO)                │
-│  - UserDAO, ProductDAO, ProductImageDAO                │
-│  - NotificationDAO, NotificationSettingsDAO            │
-│  - AuditLogDAO                                         │
-│  - Strict PreparedStatement & Transaction isolation    │
-└─────────────────────────┬──────────────────────────────┘
-                          │ JDBC Driver (HikariCP)
-┌─────────────────────────▼──────────────────────────────┐
-│                   PERSISTENCE LAYER                    │
-│  - MySQL 8.0+ Relational Database Engine               │
-│  - UTF8mb4 encoding, foreign keys, cascade deletes     │
-│  - Dedicated indexes on expiry dates and user status   │
-└────────────────────────────────────────────────────────┘
+```text
+Browser
+  HTML5 forms + CSS3 + vanilla JavaScript
+        │ HTTP requests
+        ▼
+Apache Tomcat 10.1+
+  ProductsServlet ── forwards views to JSP
+        │
+        ├── ExpiryEngine: computes days remaining and expiry status
+        └── ProductDAO: parameterized SQL through JDBC
+                         │
+                         ▼
+                     MySQL 8.0+
 ```
 
-## 3. Core Business Distinction: Barcode vs Expiry Date
-A barcode (UPC-A, EAN-13, GTIN) identifies product metadata (Name, Brand, Category, Packaging Size). It does **NOT** contain the specific expiry date of the individual package.
-- **Barcode** → Product Identification.
-- **Packaging Vision / Gemini OCR** → Physical Package Expiry Date & Batch Code.
-- ExpiryBox always runs both stages independently to ensure absolute accuracy.
+The product inventory is served from JSP views. Forms submit to `ProductsServlet`, which validates input and uses `ProductDAO` for database operations. `ExpiryEngine` derives product status from the expiry date instead of relying on a stored status that can become stale.
 
-## 4. Background Scheduled Processing
-A Tomcat `ServletContextListener` initializes a `ScheduledExecutorService` running every hour.
-It evaluates all active products where:
-`CURDATE() <= expiry_date AND DATEDIFF(expiry_date, CURDATE()) <= 5`
-and generates appropriate in-app notifications without requiring the user to open the dashboard.
+The add and edit forms collect only the product name, expiry date, quantity, and category. The local demo uses the seeded user with ID `1`; it is a single-user development setup, not a production authentication system. The Tomcat reminder scheduler uses JDBC to generate deduplicated in-app reminders. Inventory CSV backup and restore operate against MySQL; browser-side offline recovery is not provided.

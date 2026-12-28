@@ -4,7 +4,6 @@ import com.expirybox.model.Product;
 import com.expirybox.util.DatabaseConnection;
 
 import java.sql.*;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,35 +15,11 @@ import java.util.List;
 public class ProductDAO {
 
     public Long createProduct(Product product) throws SQLException {
-        String sql = """
-            INSERT INTO products (
-                user_id, product_name, brand, barcode, category, package_size,
-                quantity, unit, batch_number, manufacturing_date, expiry_date,
-                expiry_type, date_precision, source, notes, status, confidence_score
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """;
+        String sql = insertSql();
 
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-
-            ps.setLong(1, product.getUserId());
-            ps.setString(2, product.getProductName());
-            ps.setString(3, product.getBrand());
-            ps.setString(4, product.getBarcode());
-            ps.setString(5, product.getCategory());
-            ps.setString(6, product.getPackageSize());
-            ps.setInt(7, product.getQuantity());
-            ps.setString(8, product.getUnit());
-            ps.setString(9, product.getBatchNumber());
-            ps.setDate(10, product.getManufacturingDate() != null ? Date.valueOf(product.getManufacturingDate()) : null);
-            ps.setDate(11, Date.valueOf(product.getExpiryDate()));
-            ps.setString(12, product.getExpiryType());
-            ps.setString(13, product.getDatePrecision());
-            ps.setString(14, product.getSource());
-            ps.setString(15, product.getNotes());
-            ps.setString(16, product.getStatus());
-            ps.setBigDecimal(17, product.getConfidenceScore());
-
+            bindProduct(ps, product);
             ps.executeUpdate();
 
             try (ResultSet rs = ps.getGeneratedKeys()) {
@@ -54,6 +29,61 @@ public class ProductDAO {
             }
         }
         return null;
+    }
+
+    public void importProducts(List<Product> products) throws SQLException {
+        if (products.isEmpty()) {
+            return;
+        }
+        try (Connection connection = DatabaseConnection.getConnection()) {
+            boolean originalAutoCommit = connection.getAutoCommit();
+            connection.setAutoCommit(false);
+            try (PreparedStatement statement = connection.prepareStatement(insertSql())) {
+                for (Product product : products) {
+                    bindProduct(statement, product);
+                    statement.addBatch();
+                }
+                statement.executeBatch();
+                connection.commit();
+            } catch (SQLException e) {
+                connection.rollback();
+                throw e;
+            } finally {
+                connection.setAutoCommit(originalAutoCommit);
+            }
+        }
+    }
+
+    public List<Product> exportProducts(Long userId) throws SQLException {
+        return getProductsByUser(userId, "ALL", "ALL", "");
+    }
+
+    private static String insertSql() {
+        return """
+            INSERT INTO products (
+                user_id, product_name, brand, category, package_size,
+                quantity, unit, batch_number, manufacturing_date, expiry_date,
+                expiry_type, date_precision, notes, status, confidence_score
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """;
+    }
+
+    private static void bindProduct(PreparedStatement statement, Product product) throws SQLException {
+        statement.setLong(1, product.getUserId());
+        statement.setString(2, product.getProductName());
+        statement.setString(3, product.getBrand());
+        statement.setString(4, product.getCategory());
+        statement.setString(5, product.getPackageSize());
+        statement.setInt(6, product.getQuantity());
+        statement.setString(7, product.getUnit());
+        statement.setString(8, product.getBatchNumber());
+        statement.setDate(9, product.getManufacturingDate() == null ? null : Date.valueOf(product.getManufacturingDate()));
+        statement.setDate(10, Date.valueOf(product.getExpiryDate()));
+        statement.setString(11, product.getExpiryType());
+        statement.setString(12, product.getDatePrecision());
+        statement.setString(13, product.getNotes());
+        statement.setString(14, product.getStatus());
+        statement.setBigDecimal(15, product.getConfidenceScore());
     }
 
     public Product getProductById(Long id, Long userId) throws SQLException {
@@ -101,10 +131,8 @@ public class ProductDAO {
         }
 
         if (search != null && !search.trim().isEmpty()) {
-            sql.append(" AND (product_name LIKE ? OR brand LIKE ? OR barcode LIKE ? OR batch_number LIKE ?)");
+            sql.append(" AND (product_name LIKE ? OR category LIKE ?)");
             String pattern = "%" + search.trim() + "%";
-            params.add(pattern);
-            params.add(pattern);
             params.add(pattern);
             params.add(pattern);
         }
@@ -141,6 +169,34 @@ public class ProductDAO {
         }
     }
 
+    public boolean updateProduct(Product product) throws SQLException {
+        String sql = """
+            UPDATE products
+            SET product_name = ?, category = ?, quantity = ?, expiry_date = ?, updated_at = NOW()
+            WHERE id = ? AND user_id = ?
+        """;
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, product.getProductName());
+            ps.setString(2, product.getCategory());
+            ps.setInt(3, product.getQuantity());
+            ps.setDate(4, Date.valueOf(product.getExpiryDate()));
+            ps.setLong(5, product.getId());
+            ps.setLong(6, product.getUserId());
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    public boolean incrementQuantity(Long id, Long userId) throws SQLException {
+        String sql = "UPDATE products SET quantity = quantity + 1, updated_at = NOW() WHERE id = ? AND user_id = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, id);
+            ps.setLong(2, userId);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
     public boolean deleteProduct(Long id, Long userId) throws SQLException {
         String sql = "DELETE FROM products WHERE id = ? AND user_id = ?";
         try (Connection conn = DatabaseConnection.getConnection();
@@ -153,39 +209,12 @@ public class ProductDAO {
         }
     }
 
-    public Product findPossibleDuplicate(Long userId, String barcode, String productName, LocalDate expiryDate) throws SQLException {
-        String sql = """
-            SELECT * FROM products 
-            WHERE user_id = ? 
-              AND status NOT IN ('CONSUMED', 'DISCARDED')
-              AND ((barcode IS NOT NULL AND barcode != '' AND barcode = ?)
-                   OR (product_name = ? AND expiry_date = ?))
-            LIMIT 1
-        """;
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-
-            ps.setLong(1, userId);
-            ps.setString(2, barcode != null ? barcode : "");
-            ps.setString(3, productName != null ? productName : "");
-            ps.setDate(4, expiryDate != null ? Date.valueOf(expiryDate) : Date.valueOf(LocalDate.now()));
-
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return mapResultSetToProduct(rs);
-                }
-            }
-        }
-        return null;
-    }
-
     private Product mapResultSetToProduct(ResultSet rs) throws SQLException {
         Product p = new Product();
         p.setId(rs.getLong("id"));
         p.setUserId(rs.getLong("user_id"));
         p.setProductName(rs.getString("product_name"));
         p.setBrand(rs.getString("brand"));
-        p.setBarcode(rs.getString("barcode"));
         p.setCategory(rs.getString("category"));
         p.setPackageSize(rs.getString("package_size"));
         p.setQuantity(rs.getInt("quantity"));
@@ -200,7 +229,6 @@ public class ProductDAO {
 
         p.setExpiryType(rs.getString("expiry_type"));
         p.setDatePrecision(rs.getString("date_precision"));
-        p.setSource(rs.getString("source"));
         p.setNotes(rs.getString("notes"));
         p.setStatus(rs.getString("status"));
         p.setConfidenceScore(rs.getBigDecimal("confidence_score"));

@@ -1,22 +1,22 @@
-# ExpiryBox Verification & Testing Guide
+# Verification
 
-## 1. Unit & Integration Tests (JUnit 5)
-Run the automated test suite:
-```bash
-mvn test
+Build the WAR with the project's JDK and Maven:
+
+```sh
+mvn clean package
 ```
 
-### Covered Test Suites:
-- `ExpiryEngineTest`: Validates 5-day notification boundary conditions, today/tomorrow calculation, month and year rollovers, leap years, and month/year precision dates.
-- `AuthenticationServiceTest`: Validates BCrypt hash comparison, registration uniqueness, and password strength checks.
-- `ProductDaoTest`: Tests parameterized SQL execution, user ownership validation, and cascading deletes.
-- `NotificationDeduplicationTest`: Tests unique index violation handling when attempting to generate identical daily reminders.
+For a local smoke test, initialize MySQL using `database/schema.sql` and `database/seed.sql`, deploy `target/ExpiryBox.war` to Tomcat 10.1+, and verify:
 
-## 2. Security Test Matrix
-| Test Case | Method | Expected Result |
-| :--- | :--- | :--- |
-| Unauthenticated access to `/dashboard` | `GET /dashboard` | Redirected to `/login` |
-| IDOR: User A editing User B product | `POST /products/update?id=99` | 403 Forbidden or 404 Not Found |
-| SQL Injection in search query | `GET /products?q=' OR 1=1--` | Safely escaped, 0 malicious matches |
-| CSRF forgery test | `POST /products/create` (no token) | 403 Invalid CSRF Token |
-| Dangerous file upload | `POST /upload (shell.jsp)` | 400 Rejected mime/extension |
+1. The inventory page loads and shows the seeded items.
+2. Search, category, and expiry-status filters narrow the list.
+3. A valid product can be added, edited, quantity-incremented, marked consumed, and deleted.
+4. Invalid dates and non-positive quantities are rejected.
+5. A product name containing HTML markup is displayed as text.
+6. A product mutation without a valid session form token is rejected.
+7. Reminder settings are persisted; the scheduler creates no duplicate alert for the same product and date.
+8. CSV export contains only name, expiry date, quantity, and category; restore accepts the same four fields.
+9. The add and edit screens contain only name, expiry date, quantity, and category fields.
+10. The High alert navigation shows only active items expiring from today through three days from today, inclusive.
+
+There are no automated test dependencies or committed automated tests in this repository.

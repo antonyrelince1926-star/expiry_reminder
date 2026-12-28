@@ -16,9 +16,8 @@
         <tracking-mode>COOKIE</tracking-mode>
     </session-config>
 
-    <!-- Welcome File -->
     <welcome-file-list>
-        <welcome-file>index.html</welcome-file>
+        <welcome-file>index.jsp</welcome-file>
     </welcome-file-list>
 
     <!-- Error Pages -->

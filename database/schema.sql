@@ -30,7 +30,6 @@ CREATE TABLE IF NOT EXISTS `products` (
   `user_id` BIGINT UNSIGNED NOT NULL,
   `product_name` VARCHAR(255) NOT NULL,
   `brand` VARCHAR(150) DEFAULT NULL,
-  `barcode` VARCHAR(64) DEFAULT NULL,
   `category` VARCHAR(60) NOT NULL DEFAULT 'Other',
   `package_size` VARCHAR(80) DEFAULT NULL,
   `quantity` INT UNSIGNED NOT NULL DEFAULT 1,
@@ -40,7 +39,6 @@ CREATE TABLE IF NOT EXISTS `products` (
   `expiry_date` DATE NOT NULL,
   `expiry_type` ENUM('expiry', 'use_by', 'best_before', 'unknown') NOT NULL DEFAULT 'expiry',
   `date_precision` ENUM('DAY', 'MONTH', 'YEAR') NOT NULL DEFAULT 'DAY',
-  `source` ENUM('barcode', 'camera', 'uploaded_image', 'manual', 'combined') NOT NULL DEFAULT 'manual',
   `notes` TEXT DEFAULT NULL,
   `status` ENUM('ACTIVE', 'EXPIRING_SOON', 'EXPIRING_TODAY', 'EXPIRING_TOMORROW', 'EXPIRED', 'CONSUMED', 'DISCARDED', 'REMOVED') NOT NULL DEFAULT 'ACTIVE',
   `confidence_score` DECIMAL(4,3) DEFAULT 1.000,
@@ -52,7 +50,6 @@ CREATE TABLE IF NOT EXISTS `products` (
   KEY `idx_products_expiry_date` (`expiry_date`),
   KEY `idx_products_user_status` (`user_id`, `status`),
   KEY `idx_products_user_expiry` (`user_id`, `expiry_date`),
-  KEY `idx_products_barcode` (`barcode`),
   CONSTRAINT `fk_products_user` FOREIGN KEY (`user_id`)
     REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -62,7 +59,7 @@ CREATE TABLE IF NOT EXISTS `product_images` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `product_id` BIGINT UNSIGNED NOT NULL,
   `user_id` BIGINT UNSIGNED NOT NULL,
-  `image_type` ENUM('product', 'barcode', 'expiry_label', 'additional') NOT NULL DEFAULT 'product',
+  `image_type` ENUM('product', 'expiry_label', 'additional') NOT NULL DEFAULT 'product',
   `file_name` VARCHAR(255) NOT NULL,
   `file_path` VARCHAR(500) NOT NULL,
   `mime_type` VARCHAR(80) NOT NULL,

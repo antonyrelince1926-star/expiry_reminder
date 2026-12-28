@@ -15,7 +15,6 @@ public class Product implements Serializable {
     private Long userId;
     private String productName;
     private String brand;
-    private String barcode;
     private String category;
     private String packageSize;
     private int quantity;
@@ -25,7 +24,6 @@ public class Product implements Serializable {
     private LocalDate expiryDate;
     private String expiryType; // expiry, use_by, best_before, unknown
     private String datePrecision; // DAY, MONTH, YEAR
-    private String source; // barcode, camera, uploaded_image, manual, combined
     private String notes;
     private String status; // ACTIVE, EXPIRING_SOON, EXPIRING_TODAY, EXPIRING_TOMORROW, EXPIRED, CONSUMED, DISCARDED
     private BigDecimal confidenceScore;
@@ -43,7 +41,6 @@ public class Product implements Serializable {
         this.category = "Other";
         this.expiryType = "expiry";
         this.datePrecision = "DAY";
-        this.source = "manual";
         this.status = "ACTIVE";
         this.confidenceScore = BigDecimal.valueOf(1.0);
     }
@@ -60,9 +57,6 @@ public class Product implements Serializable {
 
     public String getBrand() { return brand; }
     public void setBrand(String brand) { this.brand = brand; }
-
-    public String getBarcode() { return barcode; }
-    public void setBarcode(String barcode) { this.barcode = barcode; }
 
     public String getCategory() { return category; }
     public void setCategory(String category) { this.category = category; }
@@ -90,9 +84,6 @@ public class Product implements Serializable {
 
     public String getDatePrecision() { return datePrecision; }
     public void setDatePrecision(String datePrecision) { this.datePrecision = datePrecision; }
-
-    public String getSource() { return source; }
-    public void setSource(String source) { this.source = source; }
 
     public String getNotes() { return notes; }
     public void setNotes(String notes) { this.notes = notes; }
